@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمة الإنترنت الذكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family:  Segoe UI , Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url(https://i.postimg.cc/JznsJw6M/Polish-20251130-020340787.jpg) center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow: auto;
+            position: relative;
+            padding: 10px 0 80px 0;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 10%, transparent 10%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 10%, transparent 10%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 10%, transparent 10%);
+            z-index: 1;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10001;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            animation: slideDown 0.4s ease forwards;
+            border-right: 5px solid #667eea;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.error { border-right-color: #e74c3c; }
+        .toast.success { border-right-color: #2ecc71; }
+        .toast.warning { border-right-color: #f39c12; }
+        .toast.info { border-right-color: #3498db; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .toast-close {
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0.7;
+            margin-right: auto;
+            padding: 0 5px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 450px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            margin-bottom: 50px;
+        }
+
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo-image { width: 120px; height: 120px; margin: 0 auto 15px; border: 1px solid white; display: flex; align-items: center; justify-content: center; }
+        .logo-image img { width: 100%; height: 100%; object-fit: contain; }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-right: 4px solid #667eea;
+            font-size: 14px;
+        }
+        .instructions h4 { margin-bottom: 8px; color: #333; }
+        .instructions p { margin: 5px 0; color: #555; }
+
+        .service-info {
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .steps { display: flex; justify-content: center; margin-bottom: 30px; gap: 15px; }
+        .step { width: 35px; height: 35px; border-radius: 50%; background: #e1e1e1; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .step.active { background: #667eea; color: white; }
+
+        .form-page { display: none; }
+        .form-page.active { display: block; }
+
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        label.required::after { content: " *"; color: #e74c3c; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { background: #cccccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .service-details { display: none; border-top: 1px solid #eee; padding-top: 20px; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .fixed-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .footer-text { font-size: 13px; color: #333; margin-left: 10px; font-weight: bold; }
+
+        .mini-whatsapp {
+            width: 35px;
+            height: 35px;
+            background: #25d366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        .phone-input-container { position: relative; }
+        .phone-prefix { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #666; font-weight: 500; }
+        .phone-input-container input { padding-left: 70px; direction: ltr; text-align: right; }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container { width: 95%; margin: 10px auto; }
+            .card { padding: 25px 20px; }
+            .btn { padding: 14px; font-size: 16px; }
+            .steps { gap: 10px; }
+            .step { width: 30px; height: 30px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: bold; color: #333;">جاري إرسال طلبك...</p>
+    </div>
+    
+    <div id="toast-container"></div>
+
+    <div class="fixed-footer">
+        <a href="https://wa.me/967770270973" class="mini-whatsapp" target="_blank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA">
+        </a>
+        <span class="footer-text">الدعم الفني - لشبكة العبدلي م/ -انور الحطامي</span>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="logo">
+                <div class="logo-image">
+                    <img src="https://i.postimg.cc/B684kNvv/Polish-20251222-013312210.png" alt="Logo">
+                </div>
+                <p>خدمة تركيب وتوصيل المودم المنزلي</p>
+            </div>
+            
+            <div class="instructions">
+                <h4>📋 تعليمات هامة</h4>
+                <p>• تأكد من صحة المعلومات المدخلة</p>
+                <p>• يرجى كتابة العنوان بدقة لتسهيل الوصول</p>
+                <p>• سيتواصل معك الفني خلال 24 ساعة</p>
+            </div>
+            
+            <div class="service-info">
+                <h3>📡 الخدمات المقدمة</h3>
+                <p>✅ توصيل شبكة العبدلي للمنزل</p>
+                <p>✅ خدمة ما بعد البيع والدعم الفني</p>
+            </div>
+
+            <div class="steps">
+                <div class="step active" id="step1">1</div>
+                <div class="step" id="step2">2</div>
+            </div>
+
+            <div class="form-page active" id="page1">
+                <div class="form-group">
+                    <label class="required">الاسم الكامل</label>
+                    <input type="text" id="name" placeholder="أدخل اسمك" oninput="saveToLocalStorage()">
+                </div>
+                <div class="form-group">
+                    <label class="required">رقم الهاتف</label>
+                    <div class="phone-input-container">
+                        <span class="phone-prefix">+967</span>
+                        <input type="tel" id="phone" placeholder="77XXXXXXX" maxlength="9" oninput="formatPhone()">
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px;">أدخل 9 أرقام فقط</small>
+                </div>
+                <button class="btn" onclick="goToPage2()">التالي</button>
+            </div>
+
+            <div class="form-page" id="page2">
+                <div class="form-group">
+                    <label class="required">نوع الخدمة المطلوبة</label>
+                    <select id="serviceType" onchange="toggleServiceFields()">
+                        <option value="">-- اختر نوع الخدمة --</option>
+                        <option value="تركيب جديد">تركيب جديد</option>
+                        <option value="صيانة">صيانة</option>
+                    </select>
+                </div>
+
+                <div id="installationFields" class="service-details">
+                    <div class="form-group"><label class="required">العنوان</label><textarea id="installAddress" rows="2" placeholder="اكتب العنوان التفصيلي" oninput="saveToLocalStorage()"></textarea></div>
+                    <div class="form-group"><label class="required">تاريخ الحضور</label><input type="date" id="installDate" oninput="saveToLocalStorage()"></div>
+                    <div class="form-group"><label class="required">أقرب شبكة</label><input type="text" id="nearestNetwork" placeholder="اقرب شبكة تقوم بالربط منها.." oninput="saveToLocalStorage()"></textarea></div>
+                </div>
+
+                <div id="maintenanceFields" class="service-details">
+                    <div class="form-group"><label class="required">العنوان</label><textarea id="maintAddress" rows="2" placeholder="اكتب العنوان التفصيلي" oninput="saveToLocalStorage()"></textarea></div>
+                    <div class="form-group"><label class="required">رقم الموديم (ID)</label><input type="text" id="modemId" placeholder="رقم المودم.." oninput="saveToLocalStorage()"></div>
+                    <div class="form-group"><label class="required">اشرح مشكلتك</label><textarea id="problemDesc" rows="3" placeholder="اكتب تفاصيل العطل هنا..." oninput="saveToLocalStorage()"></textarea></div>
+                </div>
+
+                <div class="form-group" id="termsGroup">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="termsCheckbox" style="width: auto;" onchange="saveToLocalStorage()">
+                        <span>أوافق على شروط الخدمة وسياسة الخصوصية</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn" style="background: #666; flex: 1;" onclick="goToPage1()">السابق</button>
+                    <button class="btn" id="submitBtn" style="flex: 2;" onclick="sendToTelegram()">إرسال الطلب</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ المتغيرات الرئيسية ============
+        const TELEGRAM_TOKEN = "8420949434:AAHs2-JbAUK6Zfl9nXVgC_mW-qwzqgsTWg0"; 
+        const TELEGRAM_CHAT_ID = "1328498916";
+
+        // ============ دالة عرض التنبيهات ============
+        function showToast(message, type = "error") {
+            console.log("showToast called:", message, type);
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            
+            let icon = "⚠️";
+            let title = "خطأ";
+            if(type === "success") {
+                icon = "✅";
+                title = "نجاح";
+            } else if(type === "warning") {
+                icon = "🔔";
+                title = "تنبيه";
+            } else if(type === "info") {
+                icon = "ℹ️";
+                title = "معلومة";
+            }
+            
+            toast.innerHTML = 
+                `<span style="font-size: 20px;">${icon}</span>
+                <div style="flex: 1;">
+                    <strong>${title}</strong>
+                    <div style="font-size: 14px; margin-top: 3px;">${message}</div>
+                </div>
+                <span class="toast-close" onclick="this.parentElement.remove()">✕</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if(toast.parentNode) toast.remove();
+            }, 5000);
+        }
+
+        // ============ الانتقال بين الصفحات ============
+        function goToPage1() {
+            console.log("Going to page 1");
+            document.getElementById("page1").classList.add("active");
+            document.getElementById("page2").classList.remove("active");
+            document.getElementById("step1").classList.add("active");
+            document.getElementById("step2").classList.remove("active");
+        }
+
+        function goToPage2() {
+            console.log("Going to page 2");
+            
+            // التحقق من البيانات أولاً
+            const name = document.getElementById("name").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            
+            if (!name) {
+                showToast("يرجى إدخال الاسم الكامل");
+                document.getElementById("name").focus();
+                return;
+            }
+            
+            if (!phone || phone.length !== 9 || !/^\d+$/.test(phone)) {
+                showToast("يرجى إدخال رقم هاتف صحيح (9 أرقام)");
+                document.getElementById("phone").focus();
+                return;
+            }
+            
+            // الانتقال للصفحة الثانية
+            document.getElementById("page1").classList.remove("active");
+            document.getElementById("page2").classList.add("active");
+            document.getElementById("step1").classList.remove("active");
+            document.getElementById("step2").classList.add("active");
+            
+            // تحديث الحقول حسب نوع الخدمة
+            toggleServiceFields();
+        }
+
+        // ============ تبديل الحقول حسب نوع الخدمة ============
+        function toggleServiceFields() {
+            const type = document.getElementById("serviceType").value;
+            const installFields = document.getElementById("installationFields");
+            const maintFields = document.getElementById("maintenanceFields");
+            
+            if (type === "تركيب جديد") {
+                installFields.style.display = "block";
+                maintFields.style.display = "none";
+            } else if (type === "صيانة") {
+                installFields.style.display = "none";
+                maintFields.style.display = "block";
+            } else {
+                installFields.style.display = "none";
+                maintFields.style.display = "none";
+            }
+        }
+
+        // ============ تنسيق رقم الهاتف ============
+        function formatPhone() {
+            const phoneInput = document.getElementById("phone");
+            let value = phoneInput.value.replace(/[^0-9]/g, "");
+            
+            if (value.length > 9) {
+                value = value.substring(0, 9);
+            }
+            
+            phoneInput.value = value;
+            saveToLocalStorage();
+        }
+
+        // ============ حفظ البيانات محلياً ============
+        function saveToLocalStorage() {
+            const formData = {
+                name: document.getElementById("name").value,
+                phone: document.getElementById("phone").value,
+                serviceType: document.getElementById("serviceType").value,
+                installAddress: document.getElementById("installAddress").value,
+                nearestNetwork: document.getElementById("nearestNetwork").value,
+                installDate: document.getElementById("installDate").value,
+                maintAddress: document.getElementById("maintAddress").value,
+                modemId: document.getElementById("modemId").value,
+                problemDesc: document.getElementById("problemDesc").value,
+                termsAccepted: document.getElementById("termsCheckbox").checked
+            };
+            localStorage.setItem("internetServiceForm", JSON.stringify(formData));
+        }
+
+        // ============ تحميل البيانات المحفوظة ============
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem("internetServiceForm");
+            if(saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    
+                    if (data.name) document.getElementById("name").value = data.name;
+                    if (data.phone) document.getElementById("phone").value = data.phone;
+                    if (data.serviceType) document.getElementById("serviceType").value = data.serviceType;
+                    if (data.installAddress) document.getElementById("installAddress").value = data.installAddress;
+                    if (data.nearestNetwork) document.getElementById("nearestNetwork").value = data.nearestNetwork;
+                    if (data.installDate) document.getElementById("installDate").value = data.installDate;
+                    if (data.maintAddress) document.getElementById("maintAddress").value = data.maintAddress;
+                    if (data.modemId) document.getElementById("modemId").value = data.modemId;
+                    if (data.problemDesc) document.getElementById("problemDesc").value = data.problemDesc;
+                    if (data.termsAccepted !== undefined) document.getElementById("termsCheckbox").checked = data.termsAccepted;
+                    
+                    // تحديث الحقول حسب نوع الخدمة المحفوظة
+                    if (data.serviceType) {
+                        toggleServiceFields();
+                    }
+                    
+                } catch(e) {
+                    console.error("خطأ في تحميل البيانات:", e);
+                }
+            }
+        }
+
+        // ============ إرسال الطلب للتلجرام ============
+        async function sendToTelegram() {
+            console.log("sendToTelegram called");
+            
+            // التحقق من الشروط
+            if (!document.getElementById("termsCheckbox").checked) {
+                showToast("يرجى الموافقة على الشروط", "warning");
+                return;
+            }
+
+            const type = document.getElementById("serviceType").value;
+            const name = document.getElementById("name").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+
+            if (!type) {
+                showToast("يرجى اختيار نوع الخدمة", "error");
+                return;
+            }
+
+            let details = "";
+            if (type === "تركيب جديد") {
+                const addr = document.getElementById("installAddress").value.trim();
+                const net = document.getElementById("nearestNetwork").value.trim();
+                const date = document.getElementById("installDate").value;
+                
+                if (!addr || !net || !date) { 
+                    showToast("يرجى إكمال بيانات التركيب", "error");
+                    return; 
+                }
+                details = `📍 العنوان: ${addr}\n📡 الشبكة: ${net}\n📅 التاريخ: ${date}`;
+            } else {
+                const addr = document.getElementById("maintAddress").value.trim();
+                const mid = document.getElementById("modemId").value.trim();
+                const prob = document.getElementById("problemDesc").value.trim();
+                
+                if (!addr || !mid || !prob) { 
+                    showToast("يرجى إكمال بيانات الصيانة", "error");
+                    return; 
+                }
+                details = `📍 العنوان: ${addr}\n🔢 ID الموديم: ${mid}\n🛠 المشكلة: ${prob}`;
+            }
+
+            const message = `🎯 *طلب جديد: ${type}*\n👤 *الاسم:* ${name}\n📞 *الهاتف:* +967${phone}\n\n${details}\n\n🕒 *التاريخ:* ${new Date().toLocaleString("ar-YE")}`;
+
+            const btn = document.getElementById("submitBtn");
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "جاري الإرسال...";
+            
+            document.getElementById("loadingOverlay").style.display = "flex";
+
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Accept": "application/json" 
+                    },
+                    body: JSON.stringify({ 
+                        chat_id: TELEGRAM_CHAT_ID, 
+                        text: message,
+                        parse_mode: "Markdown" 
+                    })
+                });
+                
+                document.getElementById("loadingOverlay").style.display = "none";
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("Telegram API Error:", errorText);
+                    
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        if (errorData.description) {
+                            if (errorData.description.includes("chat not found")) {
+                                showToast("❌ رقم الدردشة غير صحيح", "error");
+                            } else if (errorData.description.includes("bot was blocked")) {
+                                showToast("❌ البوت محظور من هذه الدردشة", "error");
+                            } else {
+                                showToast(`❌ ${errorData.description}`, "error");
+                            }
+                        } else {
+                            showToast(`❌ خطأ في الإرسال (${response.status})`, "error");
+                        }
+                    } catch (e) {
+                        showToast(`❌ خطأ في الإرسال (${response.status})`, "error");
+                    }
+                } else {
+                    const result = await response.json();
+                    if (result.ok) {
+                        showToast("✅ تم إرسال طلبك بنجاح! سيتواصل معك قريباً", "success");
+                        localStorage.removeItem("internetServiceForm");
+                        setTimeout(() => location.reload(), 3000);
+                    } else {
+                        showToast("❌ فشل في إرسال الرسالة", "error");
+                    }
+                }
+            } catch (error) {
+                document.getElementById("loadingOverlay").style.display = "none";
+                showToast("❌ خطأ في الاتصال بالإنترنت", "error");
+                console.error("Network error:", error);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        }
+
+        // ============ تهيئة الصفحة ============
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log("DOM fully loaded");
+            
+            // تعيين تاريخ اليوم كحد أدنى وقيمة افتراضية
+            const today = new Date().toISOString().split("T")[0];
+            const dateInput = document.getElementById("installDate");
+            if (dateInput) {
+                dateInput.min = today;
+                if (!dateInput.value) {
+                    dateInput.value = today;
+                }
+            }
+            
+            // تحميل البيانات المحفوظة
+            loadFromLocalStorage();
+            
+            // إضافة حدث للاسم
+            document.getElementById("name").addEventListener("input", saveToLocalStorage);
+            
+            console.log("✅ النظام جاهز للاستخدام!");
+            console.log(`Token: ${TELEGRAM_TOKEN.substring(0, 15)}...`);
+            console.log(`Chat ID: ${TELEGRAM_CHAT_ID}`);
+        });
+
+        // اختبار سهل للدوال
+        function testFunctions() {
+            console.log("Testing functions...");
+            console.log("goToPage1 function:", typeof goToPage1);
+            console.log("goToPage2 function:", typeof goToPage2);
+            console.log("showToast function:", typeof showToast);
+            console.log("toggleServiceFields function:", typeof toggleServiceFields);
+            
+            // اختبار الانتقال
+            goToPage2();
+        }
+    </script>
+</body>
+</html>
